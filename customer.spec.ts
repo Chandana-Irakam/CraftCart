@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test';
+test('register, select a variant, checkout and view a confirmed order',async({page})=>{
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:/Small treasures/})).toBeVisible();
+  await page.getByRole('button',{name:'My account'}).click();
+  await page.getByRole('button',{name:'New here? Create an account'}).click();
+  const user='buyer_'+Date.now();
+  await page.getByLabel('Username',{exact:true}).fill(user);
+  await page.getByLabel('Email',{exact:true}).fill(user+'@example.test');
+  await page.getByLabel('Password',{exact:true}).fill('UnusualPass!789');
+  await page.getByRole('button',{name:'Create account',exact:true}).click();
+  await expect(page.getByText('Hello, '+user)).toBeVisible();
+  await page.getByRole('button',{name:'Find your favourite'}).click();
+  await page.getByRole('button',{name:'Luna pearl necklace',exact:true}).click();
+  await page.getByRole('button',{name:'Add to bag',exact:true}).click();
+  await page.getByRole('button',{name:'Close product'}).click();
+  await page.getByRole('button',{name:'Open shopping bag'}).click();
+  await page.getByRole('button',{name:'Checkout',exact:true}).click();
+  for(const [label,value] of Object.entries({'Full name':'Demo Buyer','Mobile number':'9876543210','Street address':'1 Sample Road','City':'Hyderabad','State':'Telangana','PIN code':'500001'}))await page.getByLabel(label,{exact:true}).fill(value);
+  await page.getByRole('button',{name:'Save address',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Continue to test payment'})).toBeEnabled();
+  await page.getByRole('button',{name:'Continue to test payment'}).click();
+  await page.getByRole('button',{name:'Simulate success'}).click();
+  await expect(page.getByRole('heading',{name:'A little joy is on its way.'})).toBeVisible();
+  await page.getByRole('button',{name:'Close order'}).click();
+  await page.getByRole('button',{name:'My orders',exact:true}).click();
+  await expect(page.getByText('paid · unfulfilled')).toBeVisible();
+});
+test('search has an explicit empty state',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Search jewellery'}).click();
+ await page.getByLabel('Search products').fill('no-product-matches-this');
+ await expect(page.getByRole('heading',{name:'No pieces found'})).toBeVisible();
+});
